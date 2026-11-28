@@ -24,9 +24,9 @@ void main() {
   );
 
   vec4 color2 = vec4(
-      0.0 * sin(a * time*d2),
-      0.8 * sin(a * time*d2),
-      0.8 * sin(a * time*d2),
+      1 * sin(a * time*d2),
+      0.2 * sin(a * time*d2),
+      1 * sin(a * time*d2),
       1
   );
   
