@@ -52,8 +52,8 @@ float distance(vec3 p) {
   return 0.5 * log(radius) * radius / d;
 }
 
-vec3 march(vec3 origin, vec3 dir) {
-  int max_iter = 30;
+bool march(vec3 origin, vec3 dir, out vec3 rayoutput) {
+  int max_iter = 40;
   int i = 0;
   float depth = 0.0;
   vec3 ray;
@@ -71,7 +71,12 @@ vec3 march(vec3 origin, vec3 dir) {
     i += 1;
   }
 
-  return ray;
+  rayoutput = ray;
+
+  if (i == max_iter)
+    return false;
+  else
+    return true;
 }
 
 vec3 gradient(vec3 p) {
@@ -86,6 +91,39 @@ vec3 gradient(vec3 p) {
   return normalize(n);
 }
 
+// Base cosine palette: a + b * cos(2π * (c * t + d))
+vec3 cosPalette(float t, vec3 a, vec3 b, vec3 c, vec3 d) {
+  return a + b * cos(6.28318 * (c * t + d));
+}
+
+vec3 palette0(float t) {
+  return cosPalette(t, vec3(0.5, 0.5, 0.5), vec3(0.5, 0.5, 0.5), vec3(1.0, 1.0, 1.0), vec3(0.00, 0.33, 0.67));
+}
+
+vec3 palette1(float t) {
+  return cosPalette(t, vec3(0.5, 0.5, 0.5), vec3(0.5, 0.5, 0.5), vec3(1.0, 1.0, 1.0), vec3(0.00, 0.10, 0.20));
+}
+
+vec3 palette2(float t) {
+  return cosPalette(t, vec3(0.5, 0.5, 0.5), vec3(0.5, 0.5, 0.5), vec3(1.0, 1.0, 1.0), vec3(0.30, 0.20, 0.20));
+}
+
+vec3 palette3(float t) {
+  return cosPalette(t, vec3(0.5, 0.5, 0.5), vec3(0.5, 0.5, 0.5), vec3(1.0, 1.0, 0.5), vec3(0.80, 0.90, 0.30));
+}
+
+vec3 palette4(float t) {
+  return cosPalette(t, vec3(0.5, 0.5, 0.5), vec3(0.5, 0.5, 0.5), vec3(1.0, 0.7, 0.4), vec3(0.00, 0.15, 0.20));
+}
+
+vec3 palette5(float t) {
+  return cosPalette(t, vec3(0.5, 0.5, 0.5), vec3(0.5, 0.5, 0.5), vec3(2.0, 1.0, 0.0), vec3(0.50, 0.20, 0.25));
+}
+
+vec3 palette6(float t) {
+  return cosPalette(t, vec3(0.8, 0.5, 0.4), vec3(0.2, 0.4, 0.2), vec3(2.0, 1.0, 1.0), vec3(0.00, 0.25, 0.25));
+}
+
 void main() {
   vec2 uv = gl_FragCoord.xy / screenSize;
   uv = -1 + 2.0 * uv;
@@ -97,12 +135,18 @@ void main() {
 
   dir = normalize(dir);
 
-  vec3 p = march(camera, dir);
+  vec3 p;
+  if (!march(camera, dir, p)) {
+      color = vec4(0);
+      return;
+  }
+
   vec3 dp = gradient(p);
 
   vec3 light = normalize(vec3(-1.0, 1.0, 1.0));
   float diffuse = max(dot(dp, light), 0.0);
   float brightness = 0.08 + diffuse * 0.92;
-
-  color = vec4(vec3(brightness), 1.0);
+  
+  vec3 newColor = palette6(brightness);
+  color = vec4(newColor, 1.0);
 }
