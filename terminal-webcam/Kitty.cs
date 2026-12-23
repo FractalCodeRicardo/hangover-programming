@@ -1,23 +1,23 @@
-public class Kitty 
+public class Kitty
 {
   private const string Esc = "\u001B";
 
-
-  public void MoveCursor(int col, int row) {
+  public void MoveCursor(int col, int row)
+  {
     string sequence = $"{Esc}[{row};{col}H";
     Write(sequence);
   }
-  public void Image(byte[] bytes, int w, int h) {
-    // string sequence = 
-    // Write(sequence);
-    
+
+  public void Image(byte[] bytes, int w, int h)
+  {
     string b64 = Convert.ToBase64String(bytes);
     int size = 4096;
     int totalChunks = (int)Math.Ceiling((decimal)b64.Length / size);
     int i = 0;
-    
-    while(i < totalChunks) {
-      
+
+    while (i < totalChunks)
+    {
+
       int start = i * size;
       int length = Math.Min(size, b64.Length - start);
 
@@ -30,21 +30,21 @@ public class Kitty
         sequence = $"{Esc}_Ga=T,s={w},v={h},m={more};{part}{Esc}\\";
       else
         sequence = $"{Esc}_Gm={more};{part}{Esc}\\";
-      
+
       Write(sequence);
 
       i++;
     }
-
-
   }
 
-  public void Write(string sequence) {
+  public void Write(string sequence)
+  {
     Console.Write(sequence);
     Console.Out.Flush();
   }
 
-  public void Test() {
+  public void Test()
+  {
     var green = new List<byte>();
     for (int i = 0; i < 200 * 200; i++)
     {
@@ -54,7 +54,7 @@ public class Kitty
       green.Add(255); //a
     }
 
-    Image(green.ToArray(), 200,200);
+    Image(green.ToArray(), 200, 200);
   }
 
 }
