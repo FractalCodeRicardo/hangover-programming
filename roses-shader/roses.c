@@ -1,5 +1,5 @@
 #include <raylib.h>
-#define size 800
+#define size 500
 
 float time = 0.0;
 
