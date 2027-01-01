@@ -15,17 +15,17 @@ vec3 palette(float t)
 void main() {
   vec2 uv = gl_FragCoord.xy / 500.0;
   uv = uv - 0.5;
-  uv = uv * 2.5;
-  
+  uv = uv * 1.2;
+
   float rot_angle = time;
   mat2 rot = mat2(
       cos(rot_angle), -sin(rot_angle),
       sin(rot_angle), cos(rot_angle)
-  );
+    );
 
   uv = uv * rot;
 
-  float k = 3 + time;
+  float k = 3 + time * 1.5;
   float angle = atan(uv.y, uv.x);
   float rose_radius = abs(sin(time)) * cos(k * angle);
   float real_radius = length(uv);
